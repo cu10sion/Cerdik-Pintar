@@ -25,6 +25,7 @@ import {
 } from '@/lib/curriculum';
 import { useFirebase } from './FirebaseProvider';
 import { recordQuizCompletion } from '@/lib/studentStorage';
+import { playApplauseSound } from '@/lib/soundEffects';
 
 interface QuizWorkspaceProps {
   initialSubjectId?: SubjectId;
@@ -68,7 +69,7 @@ export function QuizWorkspace({
   const [isAiSet, setIsAiSet] = useState(false);
   const [generatingAi, setGeneratingAi] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
-  const [autoGenerateNext, setAutoGenerateNext] = useState(true);
+  const autoGenerateNext = true;
   const [pendingQuestions, setPendingQuestions] = useState<QuizQuestion[] | null>(null);
   const [autoCountdown, setAutoCountdown] = useState<number | null>(null);
   const autoGenTokenRef = useRef(0);
@@ -231,6 +232,10 @@ export function QuizWorkspace({
     setFinished(true);
     const computedXp = score * 20 + 15;
     setEarnedXp(computedXp);
+
+    if (questions.length > 0 && score === questions.length) {
+      playApplauseSound();
+    }
 
     if (autoGenerateNext) {
       void prefetchNextAiSet();
@@ -483,25 +488,6 @@ export function QuizWorkspace({
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           <button
             type="button"
-            role="switch"
-            aria-checked={autoGenerateNext}
-            onClick={() => {
-              const next = !autoGenerateNext;
-              setAutoGenerateNext(next);
-              if (!next) resetAutoState();
-            }}
-            className={`inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-xl border transition-colors cursor-pointer min-h-[42px] ${
-              autoGenerateNext
-                ? 'border-emerald-200 bg-emerald-50 text-[#059669]'
-                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Auto-Jana Selepas Selesai: {autoGenerateNext ? 'Aktif' : 'Mati'}</span>
-          </button>
-
-          <button
-            type="button"
             onClick={handleGenerateAiQuiz}
             disabled={generatingAi}
             style={{ backgroundColor: selectedSubject.accentColor }}
@@ -719,7 +705,9 @@ export function QuizWorkspace({
                   {selectedSubject.name} · {activeTopic.title}
                 </p>
                 <h3 className="text-2xl font-bold text-slate-900">
-                  Tahniah! Sesi Kuiz Selesai
+                  {questions.length > 0 && score === questions.length
+                    ? 'Tahniah! Semua Jawapan Betul'
+                    : 'Tahniah! Sesi Kuiz Selesai'}
                 </h3>
               </div>
 
