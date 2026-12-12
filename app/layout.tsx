@@ -28,6 +28,13 @@ export const metadata: Metadata = {
   title: 'Cerdik — Pembelajaran Pintar KSSR & KSSM',
   description:
     'Platform pembelajaran interaktif berkuasa AI dengan kuiz harian, kad imbas, makmal konsep, dan Cikgu AI untuk pelajar sekolah di Malaysia.',
+  manifest: '/manifest.json',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'Cerdik Pintar',
+  },
+
   openGraph: {
     title: 'Cerdik — Pembelajaran Pintar KSSR & KSSM',
     description:
