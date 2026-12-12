@@ -34,7 +34,21 @@ export function isPrimaryGrade(grade: GradeLevel): boolean {
   return grade === 'Tahun 4' || grade === 'Tahun 5' || grade === 'Tahun 6';
 }
 
-export type SubjectId = 'matematik' | 'sains' | 'sejarah' | 'bahasa_melayu' | 'english';
+export type SubjectId =
+  | 'matematik'
+  | 'sains'
+  | 'sejarah'
+  | 'bahasa_melayu'
+  | 'english'
+  | 'kafa_ulum'
+  | 'kafa_sirah'
+  | 'kafa_adab'
+  | 'kafa_jawi'
+  | 'kafa_arab';
+
+export function isKafaSubject(subjectId: SubjectId): boolean {
+  return subjectId.startsWith('kafa_');
+}
 
 export interface QuizQuestion {
   id: string;
@@ -79,6 +93,11 @@ const SUBJECT_META: Record<
   sejarah: { name: 'Sejarah', accentColor: '#B45309', surfaceTint: '#FFFBEB' },
   bahasa_melayu: { name: 'Bahasa Melayu', accentColor: '#4338CA', surfaceTint: '#EEF2FF' },
   english: { name: 'Bahasa Inggeris', accentColor: '#0F766E', surfaceTint: '#F0FDFA' },
+  kafa_ulum: { name: 'Ulum Syariah (Akidah & Ibadah)', accentColor: '#047857', surfaceTint: '#ECFDF5' },
+  kafa_sirah: { name: 'Sirah Nabawiyah', accentColor: '#B45309', surfaceTint: '#FFFBEB' },
+  kafa_adab: { name: 'Adab & Akhlak Islamiah', accentColor: '#7C3AED', surfaceTint: '#F5F3FF' },
+  kafa_jawi: { name: 'Jawi & Khat', accentColor: '#BE123C', surfaceTint: '#FFF1F2' },
+  kafa_arab: { name: 'Lughah al-Quran (B. Arab)', accentColor: '#0E7490', surfaceTint: '#ECFEFF' },
 };
 
 // ============================================================================
@@ -446,6 +465,306 @@ const KSSR_4_SUBJECTS: SubjectDefinition[] = [
       },
     ],
   },
+  {
+    id: 'kafa_ulum',
+    ...SUBJECT_META.kafa_ulum,
+    code: 'KAFA · UPKK T4',
+    tagline: 'Asas Rukun Iman & Rukun Islam, bersuci daripada najis, rukun wuduk dan bilangan rakaat solat.',
+    topics: [
+      {
+        id: 't4-kafa-akidah',
+        title: 'Akidah: Rukun Iman & Sifat Allah',
+        summary: 'Mengenal Rukun Iman, Rukun Islam serta sifat Wajib bagi Allah yang asas.',
+        durationMinutes: 4,
+        questions: [
+          {
+            id: 't4-ku1',
+            question: 'Berapakah bilangan Rukun Iman yang wajib diyakini oleh setiap umat Islam?',
+            options: ['5 perkara', '6 perkara', '7 perkara', '13 perkara'],
+            correctIndex: 1,
+            explanation: 'Rukun Iman ada 6 perkara: beriman kepada Allah, Malaikat, Kitab, Rasul, Hari Kiamat, serta Qada dan Qadar.',
+            conceptTag: 'Rukun Iman',
+          },
+          {
+            id: 't4-ku2',
+            question: 'Malaikat manakah yang ditugaskan menyampaikan wahyu kepada para nabi dan rasul?',
+            options: ['Malaikat Mikail', 'Malaikat Jibril', 'Malaikat Israfil', 'Malaikat Raqib'],
+            correctIndex: 1,
+            explanation: 'Malaikat Jibril AS bertugas menyampaikan wahyu daripada Allah SWT kepada para rasul.',
+            conceptTag: 'Nama Malaikat',
+          },
+          {
+            id: 't4-ku3',
+            question: 'Sifat Wajib bagi Allah "Wujud" bermaksud Allah itu:',
+            options: ['Maha Melihat', 'Ada', 'Maha Kaya', 'Kekal selamanya'],
+            correctIndex: 1,
+            explanation: 'Wujud (وجود) bermaksud Allah SWT itu pasti Ada dengan sendirinya.',
+            conceptTag: 'Sifat Wajib Allah',
+          },
+          {
+            id: 't4-ku4',
+            question: 'Antara berikut, yang manakah merupakan Rukun Islam yang kedua?',
+            options: ['Mengeluarkan zakat', 'Berpuasa di bulan Ramadan', 'Menunaikan solat fardu lima waktu', 'Mengerjakan haji bagi yang mampu'],
+            correctIndex: 2,
+            explanation: 'Rukun Islam bermula dengan mengucap dua kalimah syahadah (1), diikuti mendirikan solat lima waktu sehari semalam (2).',
+            conceptTag: 'Rukun Islam',
+          },
+        ],
+      },
+      {
+        id: 't4-kafa-ibadah',
+        title: 'Ibadah: Wuduk, Najis & Solat',
+        summary: 'Mengenal jenis najis, anggota wajib wuduk dan bilangan rakaat solat fardu.',
+        durationMinutes: 4,
+        questions: [
+          {
+            id: 't4-ki1',
+            question: 'Apakah nama najis ringan seperti air kencing bayi lelaki berumur bawah 2 tahun yang hanya minum susu ibu?',
+            options: ['Najis Mughallazah', 'Najis Mutawassitah', 'Najis Mukhaffafah', 'Najis Hukmi'],
+            correctIndex: 2,
+            explanation: 'Najis Mukhaffafah ialah najis ringan dan cara menyucikannya memadai dengan mengelap lalu memercikkan air mutlak di atas tempat terkena najis.',
+            conceptTag: 'Jenis Najis',
+          },
+          {
+            id: 't4-ki2',
+            question: 'Yang manakah antara berikut BUKAN anggota wajib dibasuh semasa berwuduk?',
+            options: ['Muka', 'Kedua-dua belah tangan hingga ke siku', 'Kedua-dua belah telinga', 'Kedua-dua belah kaki hingga ke buku lali'],
+            correctIndex: 2,
+            explanation: 'Membasuh kedua-dua belah telinga ialah sunat wuduk, bukan rukun wuduk.',
+            conceptTag: 'Rukun Wuduk',
+          },
+          {
+            id: 't4-ki3',
+            question: 'Berapakah bilangan rakaat bagi solat fardu Maghrib dan Isyak?',
+            options: ['Maghrib 2, Isyak 4', 'Maghrib 3, Isyak 4', 'Maghrib 4, Isyak 3', 'Maghrib 3, Isyak 2'],
+            correctIndex: 1,
+            explanation: 'Solat fardu Maghrib ialah 3 rakaat, manakala Zohor, Asar, dan Isyak masing-masing 4 rakaat dan Subuh 2 rakaat.',
+            conceptTag: 'Solat Fardu',
+          },
+          {
+            id: 't4-ki4',
+            question: 'Apakah hukum berwuduk sebelum menunaikan solat fardu?',
+            options: ['Sunat', 'Makruh', 'Wajib (Syarat Sah Solat)', 'Harus'],
+            correctIndex: 2,
+            explanation: 'Suci daripada hadas kecil dengan berwuduk adalah wajib dan menjadi syarat sah solat.',
+            conceptTag: 'Syarat Sah Solat',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'kafa_sirah',
+    ...SUBJECT_META.kafa_sirah,
+    code: 'KAFA · UPKK T4',
+    tagline: 'Kelahiran Nabi Muhammad SAW, salasilah keluarga mulia, dan gelaran Al-Amin.',
+    topics: [
+      {
+        id: 't4-kafa-sirah',
+        title: 'Kelahiran & Masa Kecil Nabi SAW',
+        summary: 'Mengenali tarikh kelahiran, ibu bapa, ibu susuan dan sifat amanah Rasulullah SAW.',
+        durationMinutes: 4,
+        questions: [
+          {
+            id: 't4-ks1',
+            question: 'Bilakah tarikh kelahiran Nabi Muhammad SAW mengikut kalendar Hijrah?',
+            options: ['1 Muharam', '12 Rabiulawal Tahun Gajah', '17 Ramadan', '10 Zulhijjah'],
+            correctIndex: 1,
+            explanation: 'Nabi Muhammad SAW dilahirkan pada hari Isnin, 12 Rabiulawal Tahun Gajah di Kota Mekah.',
+            conceptTag: 'Kelahiran Nabi',
+          },
+          {
+            id: 't4-ks2',
+            question: 'Siapakah nama ibu kandung dan bapa kandung Nabi Muhammad SAW?',
+            options: [
+              'Halimah dan Abu Talib',
+              'Aminah binti Wahab dan Abdullah bin Abdul Muttalib',
+              'Khadijah dan Abdul Muttalib',
+              'Fatimah dan Hamzah',
+            ],
+            correctIndex: 1,
+            explanation: 'Bapa Baginda ialah Abdullah bin Abdul Muttalib dan ibu Baginda ialah Aminah binti Wahab.',
+            conceptTag: 'Keluarga Nabi',
+          },
+          {
+            id: 't4-ks3',
+            question: 'Apakah gelaran yang diberikan oleh masyarakat Arab Quraisy kepada Nabi Muhammad SAW kerana kejujuran Baginda?',
+            options: ['Al-Faruq', 'Al-Amin', 'As-Siddiq', 'Saifullah'],
+            correctIndex: 1,
+            explanation: 'Baginda digelar "Al-Amin" yang bermaksud orang yang sangat jujur dan boleh dipercayai.',
+            conceptTag: 'Keperibadian Mulia',
+          },
+          {
+            id: 't4-ks4',
+            question: 'Siapakah ibu susuan yang memelihara Nabi Muhammad SAW di perkampungan Bani Sa’ad?',
+            options: ['Ummu Aiman', 'Halimah as-Sa’diyah', 'Asma’ binti Abu Bakar', 'Siti Aisyah'],
+            correctIndex: 1,
+            explanation: 'Halimah as-Sa’diyah menyusukan dan membesarkan Nabi Muhammad SAW dengan penuh kasih sayang di perkampungan Bani Sa’ad.',
+            conceptTag: 'Ibu Susuan Nabi',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'kafa_adab',
+    ...SUBJECT_META.kafa_adab,
+    code: 'KAFA · UPKK T4',
+    tagline: 'Adab terhadap ibu bapa dan guru, adab makan minum, serta doa harian.',
+    topics: [
+      {
+        id: 't4-kafa-adab',
+        title: 'Adab Harian, Ibu Bapa & Guru',
+        summary: 'Mengamalkan akhlak mulia di rumah, di sekolah dan ketika makan.',
+        durationMinutes: 4,
+        questions: [
+          {
+            id: 't4-ka1',
+            question: 'Bagaimanakah adab yang betul apabila bercakap dengan ibu dan bapa?',
+            options: [
+              'Meninggikan suara supaya cepat didengar',
+              'Menggunakan nada lembut, sopan dan menghormati mereka',
+              'Memalingkan muka sambil bermain telefon',
+              'Menjawab dengan kata-kata kasar ketika letih',
+            ],
+            correctIndex: 1,
+            explanation: 'Islam mengajar kita bercakap dengan lemah lembut dan penuh hormat kepada kedua-dua ibu bapa.',
+            conceptTag: 'Adab Ibu Bapa',
+          },
+          {
+            id: 't4-ka2',
+            question: 'Apakah yang sunat kita lakukan sebelum memulakan makan atau minum?',
+            options: [
+              'Membaca Bismillah dan doa makan serta menggunakan tangan kanan',
+              'Makan menggunakan tangan kiri dengan cepat',
+              'Berdiri sambil berjalan ke luar rumah',
+              'Terus menyuap makanan tanpa membaca apa-apa',
+            ],
+            correctIndex: 0,
+            explanation: 'Adab makan dalam Islam ialah membasuh tangan, membaca Bismillah serta doa, dan makan menggunakan tangan kanan.',
+            conceptTag: 'Adab Makan',
+          },
+          {
+            id: 't4-ka3',
+            question: 'Kaki manakah yang disunatkan didahulukan apabila masuk ke tandas?',
+            options: ['Kaki kanan', 'Kaki kiri', 'Kedua-dua kaki serentak', 'Tidak kisah kaki mana'],
+            correctIndex: 1,
+            explanation: 'Untuk tempat kotor seperti tandas, kita mendahulukan kaki kiri serta membaca doa masuk tandas, dan keluar dengan kaki kanan.',
+            conceptTag: 'Adab Tandas',
+          },
+          {
+            id: 't4-ka4',
+            question: 'Mengapakah murid perlu menumpukan perhatian apabila guru sedang mengajar di kelas?',
+            options: [
+              'Supaya ilmu mudah difahami dan mendapat keberkatan',
+              'Supaya boleh terus balik awal tanpa kerja rumah',
+              'Supaya tidak ditegur oleh rakan sebelah',
+              'Supaya buku tulis sentiasa kosong',
+            ],
+            correctIndex: 0,
+            explanation: 'Menghormati guru dan memberi tumpuan membantu kita memahami pelajaran dengan baik serta memperoleh keberkatan ilmu.',
+            conceptTag: 'Adab Menuntut Ilmu',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'kafa_jawi',
+    ...SUBJECT_META.kafa_jawi,
+    code: 'KAFA · UPKK T4',
+    tagline: 'Mengenal huruf Jawi tambahan Melayu, mengeja suku kata mudah dan huruf pemutus.',
+    topics: [
+      {
+        id: 't4-kafa-jawi',
+        title: 'Asas Jawi & Huruf Pemutus',
+        summary: 'Membaca perkataan Jawi mudah dan mengenal huruf yang tidak bersambung selepasnya.',
+        durationMinutes: 4,
+        questions: [
+          {
+            id: 't4-kj1',
+            question: 'Antara berikut, yang manakah huruf tambahan Jawi khusus untuk bunyi bahasa Melayu?',
+            options: ['ب ت ث', 'چ ڠ ڤ ݢ ڽ', 'س ش ص', 'ع غ ف'],
+            correctIndex: 1,
+            explanation: 'Huruf Jawi tambahan yang tiada dalam huruf Arab asas ialah چ (ca), ڠ (nga), ڤ (pa), ݢ (ga), ۏ (va), dan ڽ (nya).',
+            conceptTag: 'Huruf Jawi',
+          },
+          {
+            id: 't4-kj2',
+            question: 'Apakah bunyi bacaan bagi perkataan Jawi "باجو"?',
+            options: ['Batu', 'Baju', 'Buku', 'Baru'],
+            correctIndex: 1,
+            explanation: 'ب + ا = با (ba), ج + و = جو (ju). Digabungkan menjadi "بaju" (باجو).',
+            conceptTag: 'Bacaan Jawi',
+          },
+          {
+            id: 't4-kj3',
+            question: 'Huruf manakah yang TIDAK boleh disambung dengan huruf selepasnya dalam tulisan Jawi?',
+            options: ['ب ت ث', 'ا د ذ ر ز و', 'س ش ص', 'م ن هـ'],
+            correctIndex: 1,
+            explanation: 'Huruf pemutus (ا د ذ ر ز و ۏ) hanya boleh bersambung dengan huruf sebelumnya tetapi tidak bersambung dengan huruf selepasnya.',
+            conceptTag: 'Huruf Pemutus',
+          },
+          {
+            id: 't4-kj4',
+            question: 'Pilih ejaan Jawi yang betul bagi perkataan "buku".',
+            options: ['باكو', 'بوكو', 'بوکو', 'بيكو'],
+            correctIndex: 1,
+            explanation: 'ب + و = بو (bu) dan ك + و = كو (ku), jadi ejaannya ialah "بوكو".',
+            conceptTag: 'Ejaan Jawi',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'kafa_arab',
+    ...SUBJECT_META.kafa_arab,
+    code: 'KAFA · UPKK T4',
+    tagline: 'Ucapan salam harian, nombor mudah, peralatan sekolah dan ahli keluarga dalam Bahasa Arab.',
+    topics: [
+      {
+        id: 't4-kafa-arab',
+        title: 'Ucapan & Kosa Kata Asas Arab',
+        summary: 'Memahami ucapan harian dan perkataan asas Bahasa Arab tahun 4.',
+        durationMinutes: 4,
+        questions: [
+          {
+            id: 't4-kar1',
+            question: 'Apakah maksud ucapan Bahasa Arab "صَبَاحُ الْخَيْرِ" (Sabahul Khair)?',
+            options: ['Selamat malam', 'Selamat pagi', 'Terima kasih', 'Apa khabar?'],
+            correctIndex: 1,
+            explanation: 'صَبَاحُ الْخَيْرِ (Sabahul Khair) bermaksud Selamat Pagi, dan jawabannya ialah صَبَاحُ النُّورِ (Sabahun Nur).',
+            conceptTag: 'Ucapan Harian',
+          },
+          {
+            id: 't4-kar2',
+            question: 'Apakah maksud perkataan "كِتَابٌ" (Kitabun)?',
+            options: ['Pen', 'Buku', 'Meja', 'Kerusi'],
+            correctIndex: 1,
+            explanation: 'كِتَابٌ (Kitabun) bermaksud buku, manakala قَلَمٌ (Qalamun) bermaksud pen.',
+            conceptTag: 'Peralatan Sekolah',
+          },
+          {
+            id: 't4-kar3',
+            question: 'Apakah nombor yang diwakili oleh perkataan Arab "خَمْسَةٌ" (Khamsatun)?',
+            options: ['3 (Tiga)', '4 (Empat)', '5 (Lima)', '6 (Enam)'],
+            correctIndex: 2,
+            explanation: 'Wahidun (1), Ithnani (2), Thalathatun (3), Arba’atun (4), Khamsatun (5).',
+            conceptTag: 'Nombor Arab',
+          },
+          {
+            id: 't4-kar4',
+            question: 'Perkataan "مَدْرَسَةٌ" (Madrasatun) bermaksud:',
+            options: ['Rumah', 'Sekolah', 'Masjid', 'Pasar'],
+            correctIndex: 1,
+            explanation: 'مَدْرَسَةٌ (Madrasatun) bermaksud sekolah.',
+            conceptTag: 'Tempat',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 // ============================================================================
@@ -659,6 +978,339 @@ const KSSR_5_6_SUBJECTS: SubjectDefinition[] = [
             correctIndex: 1,
             explanation: '"Although" introduces a contrast between the heavy rain and continuing the match.',
             conceptTag: 'Conjunctions',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'kafa_ulum',
+    ...SUBJECT_META.kafa_ulum,
+    code: 'KAFA · UPKK T5/6',
+    tagline: 'Fokus peperiksaan UPKK: Sifat 20 Allah, Kitab Samawi, tayamum, puasa, zakat fitrah dan rukun solat.',
+    topics: [
+      {
+        id: 'upkk-ulum-akidah',
+        title: 'Akidah UPKK: Sifat 20 & Kitab Allah',
+        summary: 'Memahami sifat Wajib dan Mustahil bagi Allah serta beriman kepada kitab-kitab suci.',
+        durationMinutes: 5,
+        questions: [
+          {
+            id: 'upkk-ua1',
+            question: 'Sifat Wajib bagi Allah "Wahdaniyah" (وَحْدَانِيَّة) bermaksud Allah itu:',
+            options: ['Maha Berkuasa', 'Maha Esa (Tunggal)', 'Maha Mengetahui', 'Maha Mendengar'],
+            correctIndex: 1,
+            explanation: 'Wahdaniyah bermaksud Allah SWT Maha Esa pada zat, sifat, dan perbuatan-Nya; tiada sekutu bagi-Nya.',
+            conceptTag: 'Sifat Wajib Allah',
+          },
+          {
+            id: 'upkk-ua2',
+            question: 'Apakah sifat Mustahil bagi Allah yang menjadi lawan kepada sifat "Baqa’" (Kekal)?',
+            options: ['Adam (Tiada)', 'Fana’ (Binasa)', 'Huduth (Baharu)', 'Ajzun (Lemah)'],
+            correctIndex: 1,
+            explanation: 'Allah bersifat Baqa’ (kekal selama-lamanya), maka mustahil Allah bersifat Fana’ (binasa atau rosak).',
+            conceptTag: 'Sifat Mustahil',
+          },
+          {
+            id: 'upkk-ua3',
+            question: 'Kitab Zabur telah diturunkan oleh Allah SWT kepada:',
+            options: ['Nabi Musa AS', 'Nabi Daud AS', 'Nabi Isa AS', 'Nabi Muhammad SAW'],
+            correctIndex: 1,
+            explanation: 'Taurat (Nabi Musa AS), Zabur (Nabi Daud AS), Injil (Nabi Isa AS), dan Al-Quran (Nabi Muhammad SAW).',
+            conceptTag: 'Kitab-Kitab Allah',
+          },
+          {
+            id: 'upkk-ua4',
+            question: 'Nama Allah "Al-Khaliq" (الْخَالِقُ) bermaksud:',
+            options: ['Yang Maha Pemurah', 'Yang Maha Pencipta', 'Yang Maha Pengampun', 'Yang Maha Pemberi Rezeki'],
+            correctIndex: 1,
+            explanation: 'Al-Khaliq bermaksud Allah Maha Pencipta yang menciptakan seluruh alam semesta daripada tiada kepada ada.',
+            conceptTag: 'Asmaul Husna',
+          },
+        ],
+      },
+      {
+        id: 'upkk-ulum-ibadah',
+        title: 'Ibadah UPKK: Tayamum, Puasa & Zakat',
+        summary: 'Syarat tayamum, perkara membatalkan puasa, zakat fitrah dan rukun solat.',
+        durationMinutes: 5,
+        questions: [
+          {
+            id: 'upkk-ui1',
+            question: 'Apakah alat yang digunakan untuk bertayamum sebagai ganti wuduk atau mandi wajib apabila tiada air?',
+            options: ['Air hujan', 'Debu tanah yang suci', 'Daun kering', 'Pasir pantai yang basah'],
+            correctIndex: 1,
+            explanation: 'Tayamum dilakukan dengan menyapu debu tanah yang suci ke muka dan kedua-dua tangan hingga ke siku.',
+            conceptTag: 'Tayamum',
+          },
+          {
+            id: 'upkk-ui2',
+            question: 'Antara berikut, perkara manakah yang membatalkan puasa Ramadan?',
+            options: [
+              'Mandi pada waktu tengah hari kerana panas',
+              'Makan atau minum dengan sengaja pada siang hari',
+              'Tidur sebentar di waktu petang',
+              'Menggosok gigi sebelum waktu Zohor',
+            ],
+            correctIndex: 1,
+            explanation: 'Makan, minum, atau memasukkan sesuatu ke dalam rongga terbuka dengan sengaja pada siang hari membatalkan puasa.',
+            conceptTag: 'Puasa Ramadan',
+          },
+          {
+            id: 'upkk-ui3',
+            question: 'Bilakah waktu yang paling afdal (utama) untuk menunaikan Zakat Fitrah?',
+            options: [
+              'Selepas solat Hari Raya Aidilfitri',
+              'Pada pagi Hari Raya Aidilfitri sebelum solat sunat Aidilfitri',
+              'Pada hari ketiga Hari Raya',
+              'Pada bulan Syaban',
+            ],
+            correctIndex: 1,
+            explanation: 'Waktu afdal membayar Zakat Fitrah ialah selepas solat Subuh 1 Syawal sehingga sebelum solat sunat Hari Raya Aidilfitri.',
+            conceptTag: 'Zakat Fitrah',
+          },
+          {
+            id: 'upkk-ui4',
+            question: 'Manakah antara berikut tergolong dalam Rukun Qauli (rukun bacaan) di dalam solat?',
+            options: ['Rukuk dengan tamakninah', 'Membaca Surah al-Fatihah', 'Sujud dua kali', 'Berdiri betul'],
+            correctIndex: 1,
+            explanation: 'Rukun Qauli ialah rukun yang dilafazkan seperti Takbiratul Ihram, Surah al-Fatihah, Tahiyat Akhir, Selawat, dan Salam pertama.',
+            conceptTag: 'Rukun Solat',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'kafa_sirah',
+    ...SUBJECT_META.kafa_sirah,
+    code: 'KAFA · UPKK T5/6',
+    tagline: 'Wahyu pertama di Gua Hira’, peristiwa Hijrah ke Madinah dan Pembukaan Kota Mekah.',
+    topics: [
+      {
+        id: 'upkk-sirah-nabi',
+        title: 'Wahyu, Hijrah & Madinah (UPKK)',
+        summary: 'Peristiwa penting kerasulan Nabi Muhammad SAW daripada Gua Hira’ hingga Fathu Makkah.',
+        durationMinutes: 5,
+        questions: [
+          {
+            id: 'upkk-sr1',
+            question: 'Di manakah Nabi Muhammad SAW menerima wahyu pertama iaitu Surah al-Alaq ayat 1 hingga 5?',
+            options: ['Gua Thur', 'Gua Hira’', 'Bukit Uhud', 'Padang Arafah'],
+            correctIndex: 1,
+            explanation: 'Nabi Muhammad SAW menerima wahyu pertama daripada Malaikat Jibril AS di Gua Hira’ pada 17 Ramadan.',
+            conceptTag: 'Wahyu Pertama',
+          },
+          {
+            id: 'upkk-sr2',
+            question: 'Siapakah sahabat setia yang menemani Rasulullah SAW berhijrah ke Madinah dan bersembunyi di Gua Thur?',
+            options: ['Umar al-Khattab RA', 'Abu Bakar as-Siddiq RA', 'Uthman bin Affan RA', 'Ali bin Abi Talib RA'],
+            correctIndex: 1,
+            explanation: 'Saidina Abu Bakar as-Siddiq RA menemani Nabi SAW dalam perjalanan Hijrah manakala Ali RA menggantikan tempat tidur Baginda.',
+            conceptTag: 'Peristiwa Hijrah',
+          },
+          {
+            id: 'upkk-sr3',
+            question: 'Apakah nama asal Kota Madinah al-Munawwarah sebelum peristiwa Hijrah?',
+            options: ['Taif', 'Yathrib', 'Hudaibiyah', 'Syam'],
+            correctIndex: 1,
+            explanation: 'Sebelum kedatangan Nabi SAW, Madinah dikenali sebagai Yathrib dan kemudian ditukar kepada Madinatun Nabi / al-Munawwarah.',
+            conceptTag: 'Hijrah Madinah',
+          },
+          {
+            id: 'upkk-sr4',
+            question: 'Apakah masjid pertama yang dibina oleh Rasulullah SAW sebaik tiba di pinggir Madinah semasa Hijrah?',
+            options: ['Masjidil Haram', 'Masjid Quba’', 'Masjid al-Aqsa', 'Masjid Nabawi'],
+            correctIndex: 1,
+            explanation: 'Masjid Quba’ ialah masjid pertama dalam sejarah Islam yang diasaskan oleh Rasulullah SAW ketika singgah di Quba’.',
+            conceptTag: 'Masjid Pertama',
+          },
+          {
+            id: 'upkk-sr5',
+            question: 'Bilakah berlakunya peristiwa Pembukaan Kota Mekah (Fathu Makkah) tanpa pertumpahan darah?',
+            options: ['Tahun 2 Hijrah', 'Tahun 6 Hijrah', 'Tahun 8 Hijrah', 'Tahun 10 Hijrah'],
+            correctIndex: 2,
+            explanation: 'Fathu Makkah berlaku pada bulan Ramadan tahun 8 Hijrah dan Rasulullah SAW memaafkan penduduk Mekah.',
+            conceptTag: 'Fathu Makkah',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'kafa_adab',
+    ...SUBJECT_META.kafa_adab,
+    code: 'KAFA · UPKK T5/6',
+    tagline: 'Adab di masjid, adab menziarahi orang sakit, adab berjiran dan adab membaca al-Quran.',
+    topics: [
+      {
+        id: 'upkk-adab-islamiah',
+        title: 'Adab Masjid, Jiran & Al-Quran (UPKK)',
+        summary: 'Mempraktikkan akhlak Islamiah dalam komuniti dan ibadah mengikut sukatan UPKK.',
+        durationMinutes: 5,
+        questions: [
+          {
+            id: 'upkk-ad1',
+            question: 'Apakah yang sunat dilakukan sebaik sahaja kita melangkah masuk ke dalam masjid?',
+            options: [
+              'Mendahulukan kaki kiri dan bersembang kuat',
+              'Mendahulukan kaki kanan, berniat iktikaf dan menunaikan solat sunat Tahiyyatul Masjid',
+              'Terus berbaring di ruang solat utama',
+              'Membuka kasut di atas permaidani masjid',
+            ],
+            correctIndex: 1,
+            explanation: 'Adab masuk masjid ialah mendahulukan kaki kanan, membaca doa, berniat iktikaf dan solat sunat Tahiyyatul Masjid dua rakaat.',
+            conceptTag: 'Adab Masjid',
+          },
+          {
+            id: 'upkk-ad2',
+            question: 'Apakah adab yang baik ketika menziarahi rakan atau saudara yang sedang sakit?',
+            options: [
+              'Duduk terlalu lama sehingga pesakit kepenatan',
+              'Mendoakan kesembuhannya dan memberi kata-kata semangat yang menggembirakan',
+              'Bercakap tentang berita buruk dengan suara kuat',
+              'Membawa makanan yang dilarang oleh doktor',
+            ],
+            correctIndex: 1,
+            explanation: 'Ketika menziarahi pesakit, kita digalakkan mendoakan kesembuhannya, menenangkan hatinya, dan tidak berlama-lama.',
+            conceptTag: 'Adab Ziarah Sakit',
+          },
+          {
+            id: 'upkk-ad3',
+            question: 'Apakah hikmah utama mengamalkan adab sopan terhadap jiran tetangga?',
+            options: [
+              'Mengeratkan silaturahim dan mewujudkan kejiranan yang aman harmoni',
+              'Supaya jiran tidak pernah menegur kita',
+              'Memudahkan kita membuang sampah di halaman jiran',
+              'Menunjukkan kekayaan keluarga kepada orang ramai',
+            ],
+            correctIndex: 0,
+            explanation: 'Berbuat baik kepada jiran mengukuhkan perpaduan, saling membantu ketika susah dan menjaga keselamatan kawasan perumahan.',
+            conceptTag: 'Adab Berjiran',
+          },
+          {
+            id: 'upkk-ad4',
+            question: 'Apakah adab yang dituntut sebelum menyentuh dan membaca mushaf al-Quran?',
+            options: [
+              'Berwuduk, berpakaian bersih dan menghadap kiblat jika mampu',
+              'Membaca sambil berlari di padang',
+              'Meletakkan al-Quran di atas lantai',
+              'Membaca dengan tergesa-gesa tanpa tajwid',
+            ],
+            correctIndex: 0,
+            explanation: 'Umat Islam disyaratkan berwuduk untuk memegang mushaf al-Quran serta membacanya dengan tertib dan bertajwid.',
+            conceptTag: 'Adab Al-Quran',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'kafa_jawi',
+    ...SUBJECT_META.kafa_jawi,
+    code: 'KAFA · UPKK T5/6',
+    tagline: 'Menyambung dan menceraikan huruf Jawi, imbuhan Jawi, kata pinjaman dan asas Khat.',
+    topics: [
+      {
+        id: 'upkk-jawi-khat',
+        title: 'Ejaan Jawi, Imbuhan & Khat (UPKK)',
+        summary: 'Menguasai ejaan Jawi moden, kata berimbuhan dan pengenalan seni tulisan Khat.',
+        durationMinutes: 5,
+        questions: [
+          {
+            id: 'upkk-jw1',
+            question: 'Ceraikan perkataan Jawi "سكوله" kepada huruf tunggal yang betul (dari kanan ke kiri).',
+            options: ['س ك و ل ه', 'ش ك و ل ح', 'س ق و ل ه', 'ص ك و ل ة'],
+            correctIndex: 0,
+            explanation: 'Perkataan "سكوله" (sekolah) terdiri daripada 5 huruf tunggal iaitu س (sin), ك (kaf), و (wau), ل (lam), dan ه (ha).',
+            conceptTag: 'Cerakin Huruf',
+          },
+          {
+            id: 'upkk-jw2',
+            question: 'Pilih ejaan Jawi yang betul bagi perkataan berimbuhan "membaca".',
+            options: ['ممباچا', 'ممباچ', 'مباچ', 'ممبچا'],
+            correctIndex: 1,
+            explanation: 'Imbuhan "mem-" (ممـ) + kata dasar "باچ" (baca, tanpa alif di hujung suku kata terbuka ca) menjadi "ممباچ".',
+            conceptTag: 'Imbuhan Jawi',
+          },
+          {
+            id: 'upkk-jw3',
+            question: 'Apakah padanan Rumi bagi perkataan Jawi kata pinjaman "كومڤوتر"?',
+            options: ['Kamera', 'Komputer', 'Kalkulator', 'Kompas'],
+            correctIndex: 1,
+            explanation: 'ك (k) + و (o) + م (m) + ڤ (p) + و (u) + ت (t) + ر (r) dibaca sebagai "komputer".',
+            conceptTag: 'Kata Pinjaman',
+          },
+          {
+            id: 'upkk-jw4',
+            question: 'Antara jenis seni khat berikut, yang manakah lazim digunakan dalam penulisan al-Quran dan buku kerana bentuk hurufnya kemas dan mudah dibaca?',
+            options: ['Khat Nasakh', 'Khat Diwani Jali', 'Khat Kufi Murabba’', 'Khat Ijazah'],
+            correctIndex: 0,
+            explanation: 'Khat Nasakh terkenal dengan bentuk huruf yang jelas, seragam dan mudah dibaca untuk cetakan al-Quran serta latihan sekolah.',
+            conceptTag: 'Seni Khat',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'kafa_arab',
+    ...SUBJECT_META.kafa_arab,
+    code: 'KAFA · UPKK T5/6',
+    tagline: 'Dhomir (kata ganti nama), kata arah, kosa kata sekolah dan dialog ringkas UPKK.',
+    topics: [
+      {
+        id: 'upkk-arab-lughah',
+        title: 'Kosa Kata, Dhomir & Dialog (UPKK)',
+        summary: 'Latihan Bahasa Arab UPKK: kata ganti nama, kata arah, dan perbualan pendek.',
+        durationMinutes: 5,
+        questions: [
+          {
+            id: 'upkk-ar1',
+            question: 'Dalam tatabahasa Arab (Dhomir), apakah perbezaan maksud antara "هُوَ" (Huwa) dan "هِيَ" (Hiya)?',
+            options: [
+              'Huwa = Dia lelaki, Hiya = Dia perempuan',
+              'Huwa = Saya, Hiya = Kamu',
+              'Huwa = Mereka, Hiya = Kami',
+              'Huwa = Ini, Hiya = Itu',
+            ],
+            correctIndex: 0,
+            explanation: 'هُوَ (Huwa) merujuk kepada seorang lelaki, manakala هِيَ (Hiya) merujuk kepada seorang perempuan.',
+            conceptTag: 'Dhomir Asas',
+          },
+          {
+            id: 'upkk-ar2',
+            question: 'Apakah maksud perkataan Bahasa Arab "مُعَلِّمٌ" (Mu’allimun)?',
+            options: ['Murid lelaki', 'Guru lelaki', 'Doktor lelaki', 'Bapa saudara'],
+            correctIndex: 1,
+            explanation: 'مُعَلِّمٌ (Mu’allimun) bermaksud guru lelaki, manakala مُعَلِّمَةٌ (Mu’allimatun) bermaksud guru perempuan.',
+            conceptTag: 'Kosa Kata Sekolah',
+          },
+          {
+            id: 'upkk-ar3',
+            question: 'Jika rakan bertanya "كَيْفَ حَالُكَ؟" (Kaifa haluka?), apakah jawapan yang paling tepat?',
+            options: [
+              'إِلَى اللِّقَاءِ (Ila al-liqa’)',
+              'بِخَيْرٍ، وَالْحَمْدُ لِلَّهِ (Bikhairin, walhamdulillah)',
+              'عَفْوًا (Afwan)',
+              'مَعَ السَّلَامَةِ (Ma’as salamah)',
+            ],
+            correctIndex: 1,
+            explanation: '"Kaifa haluka?" bermaksud "Apa khabar?". Jawapannya ialah "Bikhairin, walhamdulillah" (Sihat/baik, segala puji bagi Allah).',
+            conceptTag: 'Dialog Harian',
+          },
+          {
+            id: 'upkk-ar4',
+            question: 'Apakah maksud kata arah "أَمَامَ" (Amama) dan "وَرَاءَ" (Wara’a)?',
+            options: [
+              'Atas dan Bawah',
+              'Di hadapan dan Di belakang',
+              'Kanan dan Kiri',
+              'Di dalam dan Di luar',
+            ],
+            correctIndex: 1,
+            explanation: 'أَمَامَ (Amama) bermaksud di hadapan, manakala وَرَاءَ (Wara’a) bermaksud di belakang.',
+            conceptTag: 'Kata Arah',
           },
         ],
       },
@@ -1186,6 +1838,36 @@ const PRIMARY_FLASHCARDS: StarterFlashcard[] = [
     subjectId: 'english',
     front: 'When do we add "-s" or "-es" to a verb in Simple Present Tense?',
     back: 'Add "-s" or "-es" when the subject is singular (he, she, it, Amir) — e.g., "Amir brushes his teeth every morning."',
+  },
+  {
+    id: 'p-fc-8',
+    subjectId: 'kafa_ulum',
+    front: 'Beza Najis Mukhaffafah, Mutawassitah & Mughallazah (UPKK)',
+    back: 'Mukhaffafah = ringan (kencing bayi lelaki < 2 tahun minum susu ibu saja). Mutawassitah = pertengahan (darah, tahi, muntah). Mughallazah = berat (anjing & babi, disucikan dengan 1 air tanah + 6 air mutlak).',
+  },
+  {
+    id: 'p-fc-9',
+    subjectId: 'kafa_sirah',
+    front: 'Nama Gua Wahyu Pertama vs Gua Persembunyian Hijrah (UPKK)',
+    back: 'Gua Hira’ = tempat turun wahyu pertama (Surah al-Alaq 1–5). Gua Thur = tempat Nabi SAW dan Abu Bakar RA bersembunyi semasa peristiwa Hijrah.',
+  },
+  {
+    id: 'p-fc-10',
+    subjectId: 'kafa_adab',
+    front: 'Adab Masuk Masjid vs Adab Masuk Tandas (UPKK)',
+    back: 'Masuk masjid: dahulukan kaki KANAN & baca doa. Masuk tandas: dahulukan kaki KIRI & baca doa.',
+  },
+  {
+    id: 'p-fc-11',
+    subjectId: 'kafa_jawi',
+    front: 'Senaraikan 6 huruf pemutus Jawi yang tidak bersambung selepasnya',
+    back: 'ا (alif), د (dal), ذ (zal), ر (ra), ز (zai), و (wau), dan ۏ (va). Huruf-huruf ini hanya bersambung sebelum, bukan selepas.',
+  },
+  {
+    id: 'p-fc-12',
+    subjectId: 'kafa_arab',
+    front: 'Ucapan & Dhomir Asas UPKK: هُوَ (Huwa) vs هِيَ (Hiya)',
+    back: 'هُوَ (Huwa) = Dia (lelaki). هِيَ (Hiya) = Dia (perempuan). "كَيْفَ حَالُكَ؟" dijawab "بِخَيْرٍ وَالْحَمْدُ لِلَّهِ".',
   },
 ];
 

@@ -19,9 +19,11 @@ import {
 import {
   getSubjectsForGrade,
   isPrimaryGrade,
+  isKafaSubject,
   GRADE_LEVELS,
   type SubjectId,
   type GradeLevel,
+  type SubjectDefinition,
 } from '@/lib/curriculum';
 import type { QuizAttemptRecord } from '@/lib/studentStorage';
 import { useFirebase } from './FirebaseProvider';
@@ -63,10 +65,20 @@ export function SubjectOverview({
 }: SubjectOverviewProps) {
   const { user, profile, changeGradeLevel, guestGrade, signIn } = useFirebase();
   const [heroImgError, setHeroImgError] = useState(false);
+  const [subjectTrack, setSubjectTrack] = useState<'all' | 'teras' | 'kafa'>('all');
 
   const activeGrade: GradeLevel = profile?.gradeLevel || guestGrade;
   const activeSubjects = getSubjectsForGrade(activeGrade);
   const primaryMode = isPrimaryGrade(activeGrade);
+  const displayedSubjects = !primaryMode
+    ? activeSubjects
+    : subjectTrack === 'kafa'
+    ? activeSubjects.filter((s) => isKafaSubject(s.id))
+    : subjectTrack === 'teras'
+    ? activeSubjects.filter((s) => !isKafaSubject(s.id))
+    : activeSubjects;
+  const kafaCount = activeSubjects.filter((s) => isKafaSubject(s.id)).length;
+  const terasCount = activeSubjects.length - kafaCount;
   const firstSubject = activeSubjects[0];
   const firstTopic = firstSubject.topics[0];
   const scienceSubject =
@@ -93,7 +105,7 @@ export function SubjectOverview({
         <div className="lg:col-span-6 flex flex-col justify-between space-y-6">
           <div className="space-y-4">
             <p className="text-xs font-semibold text-[#0284C7]">
-              Kurikulum KSSR &amp; KSSM · Tahun 4 hingga Tingkatan 5
+              Kurikulum KSSR, KAFA (UPKK) &amp; KSSM · Tahun 4 hingga Tingkatan 5
             </p>
             <h1
               className="text-3xl sm:text-5xl font-bold tracking-tight text-slate-900 leading-[1.12]"
@@ -102,7 +114,7 @@ export function SubjectOverview({
               Belajar Lebih Seronok &amp; Teratur Setiap Hari
             </h1>
             <p className="text-base text-slate-700 leading-relaxed max-w-xl">
-              Latih diri dengan kuiz pantas, kad imbas interaktif, makmal sains &amp; matematik, serta bimbingan Cikgu AI—lengkap dengan laporan kemajuan untuk ibu bapa.
+              Latih diri dengan kuiz sekolah &amp; peperiksaan UPKK (KAFA), kad imbas interaktif, makmal sains &amp; matematik, serta bimbingan Cikgu AI—lengkap dengan laporan kemajuan untuk ibu bapa.
             </p>
           </div>
 
@@ -349,7 +361,7 @@ export function SubjectOverview({
 
       {/* Colorful Subject Catalog Grid */}
       <section aria-labelledby="subjects-heading" className="space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <p className="text-xs font-medium text-slate-500">
               Katalog Subjek · {activeGrade}
@@ -359,19 +371,59 @@ export function SubjectOverview({
             </h2>
           </div>
 
-          {!user && (
-            <button
-              type="button"
-              onClick={() => signIn()}
-              className="text-xs font-semibold text-[#0284C7] hover:underline cursor-pointer self-start sm:self-auto"
-            >
-              Log masuk Google untuk simpan kemajuan anda →
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-3">
+            {primaryMode && kafaCount > 0 && (
+              <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-xl">
+                <button
+                  type="button"
+                  onClick={() => setSubjectTrack('all')}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                    subjectTrack === 'all'
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Semua ({activeSubjects.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSubjectTrack('teras')}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                    subjectTrack === 'teras'
+                      ? 'bg-[#0284C7] text-white shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Teras KSSR ({terasCount})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSubjectTrack('kafa')}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                    subjectTrack === 'kafa'
+                      ? 'bg-[#047857] text-white shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  KAFA · UPKK ({kafaCount})
+                </button>
+              </div>
+            )}
+
+            {!user && (
+              <button
+                type="button"
+                onClick={() => signIn()}
+                className="text-xs font-semibold text-[#0284C7] hover:underline cursor-pointer"
+              >
+                Log masuk Google untuk simpan kemajuan anda →
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {activeSubjects.map((subj) => {
+          {displayedSubjects.map((subj) => {
             const imgSrc = SUBJECT_IMAGE_MAP[subj.id];
             const totalQuestions = subj.topics.reduce(
               (acc, t) => acc + t.questions.length,
@@ -401,25 +453,7 @@ export function SubjectOverview({
                         className="object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-[#CCFBF1] via-[#F0FDFA] to-[#E0F2FE] p-6 flex flex-col justify-between">
-                        <div className="flex items-center justify-between text-xs font-mono font-semibold text-[#0F766E]">
-                          <span>{subj.code}</span>
-                          <span>{primaryMode ? 'CEFR A1–A2' : 'CEFR B1–B2'}</span>
-                        </div>
-                        <div className="space-y-2 my-auto">
-                          <p className="text-2xl font-display font-bold text-slate-900 leading-tight">
-                            {primaryMode
-                              ? 'Everyday English, Verbs & Stories'
-                              : 'Grammar, Idioms & Critical Reading'}
-                          </p>
-                          <div className="h-1 w-14 rounded-full bg-[#0D9488]" />
-                        </div>
-                        <p className="text-xs text-slate-700">
-                          {primaryMode
-                            ? 'Latihan ayat mudah harian dan kefahaman asas.'
-                            : 'Latihan struktur ayat dan kefahaman teks dwibahasa.'}
-                        </p>
-                      </div>
+                      <SubjectTypographicCover subj={subj} primaryMode={primaryMode} />
                     )}
                   </div>
 
@@ -539,3 +573,112 @@ export function SubjectOverview({
     </div>
   );
 }
+
+const KAFA_COVER_CONFIG: Partial<
+  Record<
+    SubjectId,
+    {
+      gradient: string;
+      badge: string;
+      headline: string;
+      caption: string;
+      isScript?: boolean;
+    }
+  >
+> = {
+  kafa_ulum: {
+    gradient: 'from-[#D1FAE5] via-[#ECFDF5] to-[#E0F2FE]',
+    badge: 'JAKIM · UPKK',
+    headline: 'Akidah & Ibadah Harian',
+    caption: 'Rukun Iman, bersuci, wuduk, solat & puasa.',
+  },
+  kafa_sirah: {
+    gradient: 'from-[#FEF3C7] via-[#FFFBEB] to-[#FFEDD5]',
+    badge: 'JAKIM · UPKK',
+    headline: 'Sirah Nabi Muhammad SAW',
+    caption: 'Kelahiran mulia, wahyu Gua Hira’ & Hijrah.',
+  },
+  kafa_adab: {
+    gradient: 'from-[#EDE9FE] via-[#F5F3FF] to-[#E0E7FF]',
+    badge: 'JAKIM · UPKK',
+    headline: 'Akhlak & Adab Islamiah',
+    caption: 'Adab ibu bapa, guru, masjid, al-Quran & jiran.',
+  },
+  kafa_jawi: {
+    gradient: 'from-[#FFE4E6] via-[#FFF1F2] to-[#FFFBEB]',
+    badge: 'JAKIM · UPKK',
+    headline: 'توليسن جاوي · سكوله',
+    caption: 'Huruf tunggal, huruf pemutus, imbuhan & khat.',
+    isScript: true,
+  },
+  kafa_arab: {
+    gradient: 'from-[#CFFAFE] via-[#ECFEFF] to-[#E0F2FE]',
+    badge: 'JAKIM · UPKK',
+    headline: 'السَّلَامُ عَلَيْكُمْ',
+    caption: 'Ucapan salam, nombor, dhomir & kosa kata.',
+    isScript: true,
+  },
+};
+
+function SubjectTypographicCover({
+  subj,
+  primaryMode,
+}: {
+  subj: SubjectDefinition;
+  primaryMode: boolean;
+}) {
+  const kafa = KAFA_COVER_CONFIG[subj.id];
+  if (kafa) {
+    return (
+      <div
+        className={`w-full h-full bg-gradient-to-br ${kafa.gradient} p-6 flex flex-col justify-between`}
+      >
+        <div
+          className="flex items-center justify-between text-xs font-mono font-semibold"
+          style={{ color: subj.accentColor }}
+        >
+          <span>{subj.code}</span>
+          <span>{kafa.badge}</span>
+        </div>
+        <div className="space-y-2 my-auto">
+          <p
+            dir={kafa.isScript ? 'rtl' : undefined}
+            className={`${
+              kafa.isScript ? 'text-2xl sm:text-3xl text-right' : 'text-2xl'
+            } font-display font-bold text-slate-900 leading-tight`}
+          >
+            {kafa.headline}
+          </p>
+          <div
+            className={`h-1 w-14 rounded-full ${kafa.isScript ? 'ml-auto' : ''}`}
+            style={{ backgroundColor: subj.accentColor }}
+          />
+        </div>
+        <p className="text-xs text-slate-700">{kafa.caption}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full h-full bg-gradient-to-br from-[#CCFBF1] via-[#F0FDFA] to-[#E0F2FE] p-6 flex flex-col justify-between">
+      <div className="flex items-center justify-between text-xs font-mono font-semibold text-[#0F766E]">
+        <span>{subj.code}</span>
+        <span>{primaryMode ? 'CEFR A1–A2' : 'CEFR B1–B2'}</span>
+      </div>
+      <div className="space-y-2 my-auto">
+        <p className="text-2xl font-display font-bold text-slate-900 leading-tight">
+          {primaryMode
+            ? 'Everyday English, Verbs & Stories'
+            : 'Grammar, Idioms & Critical Reading'}
+        </p>
+        <div className="h-1 w-14 rounded-full bg-[#0D9488]" />
+      </div>
+      <p className="text-xs text-slate-700">
+        {primaryMode
+          ? 'Latihan ayat mudah harian dan kefahaman asas.'
+          : 'Latihan struktur ayat dan kefahaman teks dwibahasa.'}
+      </p>
+    </div>
+  );
+}
+

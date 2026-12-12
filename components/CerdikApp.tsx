@@ -214,7 +214,7 @@ export function CerdikApp() {
       <footer className="border-t border-slate-200 bg-white print:hidden">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <p>
-            Cerdik · Pembelajaran KSSR &amp; KSSM Malaysia
+            Cerdik · Pembelajaran KSSR, KAFA (UPKK) &amp; KSSM Malaysia
           </p>
           <div className="flex flex-wrap items-center gap-6">
             <button

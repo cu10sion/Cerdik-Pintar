@@ -33,20 +33,28 @@ interface TutorTurnResult {
 
 const PRIMARY_SUGGESTED_PROMPTS: { subjectId: SubjectId; text: string }[] = [
   {
+    subjectId: 'kafa_ulum',
+    text: 'Apakah perbezaan antara Najis Mukhaffafah, Mutawassitah dan Mughallazah dalam silibus UPKK?',
+  },
+  {
+    subjectId: 'kafa_jawi',
+    text: 'Senaraikan huruf pemutus Jawi yang tidak boleh disambung selepasnya beserta contoh perkataan.',
+  },
+  {
+    subjectId: 'kafa_sirah',
+    text: 'Ceritakan secara ringkas peristiwa Nabi Muhammad SAW menerima wahyu pertama di Gua Hira’.',
+  },
+  {
+    subjectId: 'kafa_arab',
+    text: 'Beri maksud dan contoh ayat mudah Bahasa Arab untuk "كِتَابٌ", "مَدْرَسَةٌ" dan "هُوَ / هِيَ".',
+  },
+  {
     subjectId: 'matematik',
     text: 'Macam mana cara senang nak kira baki duit RM20 kalau beli roti RM4.50 dan susu RM6.00?',
   },
   {
     subjectId: 'sains',
     text: 'Kenapa katak boleh bernafas di darat dan juga di dalam air? Apakah organnya?',
-  },
-  {
-    subjectId: 'sejarah',
-    text: 'Ceritakan secara ringkas bagaimana Parameswara mengasaskan negeri Melaka.',
-  },
-  {
-    subjectId: 'bahasa_melayu',
-    text: 'Apakah perbezaan penjodoh bilangan "seutas" dan "sebatang"? Berikan contoh ayat mudah.',
   },
 ];
 

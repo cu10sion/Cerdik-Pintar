@@ -12,14 +12,14 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const studentName = String(body?.studentName || 'Pelajar').slice(0, 80);
-    const gradeLevel = String(body?.gradeLevel || 'Tingkatan 3').slice(0, 32);
+    const gradeLevel = String(body?.gradeLevel || 'Tahun 4').slice(0, 32);
     const xp = Number(body?.xp) || 0;
     const streakDays = Number(body?.streakDays) || 0;
     const quizzesCompleted = Number(body?.quizzesCompleted) || 0;
     const overallAccuracy = Number(body?.overallAccuracy) || 0;
     const masteredFlashcards = Number(body?.masteredFlashcards) || 0;
     const subjectStats: SubjectSummaryInput[] = Array.isArray(body?.subjectStats)
-      ? body.subjectStats.slice(0, 6)
+      ? body.subjectStats.slice(0, 12)
       : [];
 
     const statsText = subjectStats
@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
       config: {
         thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         systemInstruction:
-          'Anda ialah penasihat akademik pendidikan Malaysia (KSSR/KSSM) yang menyediakan laporan kemajuan yang jelas, jujur, dan membina untuk ibu bapa. ' +
+          'Anda ialah penasihat akademik pendidikan Malaysia (KSSR, KAFA UPKK & KSSM) yang menyediakan laporan kemajuan yang jelas, jujur, dan membina untuk ibu bapa. ' +
           'Gunakan Bahasa Melayu yang sopan, mudah difahami ibu bapa, dan berikan cadangan praktikal yang boleh dibuat di rumah berdasarkan data sebenar pelajar. ' +
           'Jika pelajar belum mempunyai banyak rekod kuiz, galakkan langkah permulaan yang ringan dan konsisten.',
         responseMimeType: 'application/json',

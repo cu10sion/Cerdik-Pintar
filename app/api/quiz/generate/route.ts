@@ -2,8 +2,33 @@ import { NextRequest, NextResponse } from 'next/server';
 import { Type, ThinkingLevel } from '@google/genai';
 import { getGeminiClient } from '@/lib/gemini';
 
-function getGradeGuidance(gradeLevel: string): string {
+function getGradeGuidance(gradeLevel: string, subjectName: string): string {
   const lower = gradeLevel.toLowerCase();
+  const subjLower = subjectName.toLowerCase();
+  const isKafa =
+    subjLower.includes('kafa') ||
+    subjLower.includes('ulum') ||
+    subjLower.includes('sirah') ||
+    subjLower.includes('adab') ||
+    subjLower.includes('jawi') ||
+    subjLower.includes('lughah') ||
+    subjLower.includes('arab') ||
+    subjLower.includes('upkk');
+
+  if (isKafa) {
+    return (
+      `TAHAP SASARAN: Kurikulum KAFA JAKIM (Persediaan Peperiksaan UPKK) untuk murid ${gradeLevel}. ` +
+      'WAJIB ikut silibus rasmi UPKK Malaysia (Akidah, Ibadah, Sirah, Adab, Jawi & Khat, atau Lughah al-Quran / Bahasa Arab). ' +
+      'Gunakan bahasa Melayu yang jelas, sopan, berfakta tepat mengikut Ahli Sunnah Wal Jamaah & mazhab Syafie di Malaysia. ' +
+      (subjLower.includes('jawi')
+        ? 'Untuk subjek Jawi & Khat, sertakan tulisan Jawi yang tepat (contoh: سكوله، ممباچ، حرف ڤموتوس) bersama panduan bacaan atau cerakinan huruf yang mudah difahami murid. '
+        : '') +
+      (subjLower.includes('arab') || subjLower.includes('lughah')
+        ? 'Untuk Lughah al-Quran (Bahasa Arab), sertakan perkataan atau dialog Arab berbaris (contoh: كِتَابٌ، مُعَلِّمٌ، صَبَاحُ الْخَيْرِ) bersama sebutan Rumi dan maksud Bahasa Melayu. '
+        : '')
+    );
+  }
+
   if (lower.includes('tahun 4')) {
     return (
       'TAHAP SASARAN: Murid Tahun 4 (berumur 10 tahun, KSSR Semakan Tahap 2). ' +
@@ -40,7 +65,7 @@ export async function POST(req: NextRequest) {
     const count = Math.max(3, Math.min(8, Number(body?.count) || 5));
 
     const ai = getGeminiClient();
-    const gradeGuidance = getGradeGuidance(gradeLevel);
+    const gradeGuidance = getGradeGuidance(gradeLevel, subjectName);
 
     const languageNote =
       subjectName.toLowerCase().includes('inggeris') || subjectName.toLowerCase().includes('english')
@@ -55,7 +80,7 @@ export async function POST(req: NextRequest) {
       config: {
         thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         systemInstruction:
-          'Anda ialah guru kreatif Malaysia (KSSR/KSSM) yang mencipta soalan latihan interaktif yang segar, mesra pelajar, dan menepati tahap umur sebenar murid. ' +
+          'Anda ialah guru kreatif Malaysia (KSSR, KAFA UPKK & KSSM) yang mencipta soalan latihan interaktif yang segar, mesra pelajar, dan menepati tahap umur sebenar murid. ' +
           'Elakkan soalan klise yang terlalu sukar atau melangkaui silibus tahun tersebut. ' +
           'Pastikan setiap soalan ada 4 pilihan munasabah, tepat 1 jawapan betul (correctIndex 0-3), penerangan langkah demi langkah yang mudah diikuti pelajar, dan conceptTag ringkas.',
         responseMimeType: 'application/json',

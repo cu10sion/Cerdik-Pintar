@@ -17,7 +17,19 @@ export async function POST(req: NextRequest) {
     }
 
     const isPrimary = gradeLevel.toLowerCase().includes('tahun');
-    const toneInstruction = isPrimary
+    const subjLower = subjectName.toLowerCase();
+    const isKafa =
+      subjLower.includes('ulum') ||
+      subjLower.includes('sirah') ||
+      subjLower.includes('adab') ||
+      subjLower.includes('jawi') ||
+      subjLower.includes('lughah') ||
+      subjLower.includes('arab') ||
+      subjLower.includes('kafa');
+
+    const toneInstruction = isKafa
+      ? `Pelajar sedang membuat persediaan KAFA / peperiksaan UPKK (${gradeLevel}). Terangkan mengikut silibus JAKIM Malaysia dengan sopan, jelas, contoh amali harian, dan sertakan tulisan Jawi/Arab berbaris bersama sebutan Rumi apabila berkaitan.`
+      : isPrimary
       ? `Pelajar bersekolah rendah (${gradeLevel}, umur 10-12 tahun). Gunakan bahasa yang sangat mesra, ayat ringkas, contoh harian yang senang dibayangkan (seperti duit belanja, kepingan piza, atau haiwan), dan elakkan istilah teknikal sekolah menengah.`
       : `Pelajar sekolah menengah (${gradeLevel}). Berikan penerangan berstruktur, langkah kerja jelas, dan tip peperiksaan KSSM.`;
 
@@ -29,7 +41,7 @@ export async function POST(req: NextRequest) {
       config: {
         thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         systemInstruction:
-          'Anda ialah Cikgu AI Cerdik, guru tuisyen pakar kurikulum sekolah Malaysia (KSSR & KSSM). ' +
+          'Anda ialah Cikgu AI Cerdik, guru tuisyen pakar kurikulum sekolah Malaysia (KSSR, KAFA UPKK & KSSM). ' +
           toneInstruction +
           ' Jawab dalam Bahasa Melayu yang mesra (atau Bahasa Inggeris jika subjeknya Bahasa Inggeris). ' +
           'Berikan jawapan ringkas (sekitar 100-220 patah perkataan) menggunakan Markdown, ' +

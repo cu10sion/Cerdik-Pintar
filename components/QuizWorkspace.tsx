@@ -17,6 +17,7 @@ import {
   getSubjectsForGrade,
   GRADE_LEVELS,
   isPrimaryGrade,
+  isKafaSubject,
   type SubjectId,
   type QuizQuestion,
   type GradeLevel,
@@ -59,6 +60,9 @@ export function QuizWorkspace({
   const [topicId, setTopicId] = useState<string>(initialTop.id);
   const [questions, setQuestions] = useState<QuizQuestion[]>(
     initialTop.questions
+  );
+  const [subjectTrack, setSubjectTrack] = useState<'all' | 'teras' | 'kafa'>(
+    isKafaSubject(initialSubj.id) ? 'kafa' : 'all'
   );
   const [isAiSet, setIsAiSet] = useState(false);
   const [generatingAi, setGeneratingAi] = useState(false);
@@ -238,35 +242,92 @@ export function QuizWorkspace({
 
   return (
     <section aria-labelledby="quiz-heading" className="space-y-6">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <p className="text-xs font-medium text-slate-500">
-              Latihan Adaptif · {selectedSubject.code}
-            </p>
-            <label htmlFor="quiz-grade-select" className="sr-only">
-              Pilih Tahap Kuiz
-            </label>
-            <select
-              id="quiz-grade-select"
-              value={activeGrade}
-              onChange={(e) => handleSelectGrade(e.target.value as GradeLevel)}
-              className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-[#0284C7] cursor-pointer"
-            >
-              {GRADE_LEVELS.map((g) => (
-                <option key={g} value={g}>
-                  {g}
-                </option>
-              ))}
-            </select>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <p className="text-xs font-medium text-slate-500">
+                Latihan Adaptif · {selectedSubject.code}
+              </p>
+              <label htmlFor="quiz-grade-select" className="sr-only">
+                Pilih Tahap Kuiz
+              </label>
+              <select
+                id="quiz-grade-select"
+                value={activeGrade}
+                onChange={(e) => handleSelectGrade(e.target.value as GradeLevel)}
+                className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-[#0284C7] cursor-pointer"
+              >
+                {GRADE_LEVELS.map((g) => (
+                  <option key={g} value={g}>
+                    {g}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <h2 id="quiz-heading" className="text-2xl font-semibold text-slate-900">
+              Kuiz Pintar Mengikut Topik
+            </h2>
           </div>
-          <h2 id="quiz-heading" className="text-2xl font-semibold text-slate-900">
-            Kuiz Pintar Mengikut Topik
-          </h2>
+
+          {isPrimaryGrade(activeGrade) && (
+            <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-xl self-start">
+              <button
+                type="button"
+                onClick={() => setSubjectTrack('all')}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                  subjectTrack === 'all'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Semua Subjek
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSubjectTrack('teras');
+                  if (isKafaSubject(subjectId)) {
+                    const firstTeras = activeSubjects.find((s) => !isKafaSubject(s.id));
+                    if (firstTeras) handleSelectSubject(firstTeras.id);
+                  }
+                }}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                  subjectTrack === 'teras'
+                    ? 'bg-[#0284C7] text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Teras KSSR
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSubjectTrack('kafa');
+                  if (!isKafaSubject(subjectId)) {
+                    const firstKafa = activeSubjects.find((s) => isKafaSubject(s.id));
+                    if (firstKafa) handleSelectSubject(firstKafa.id);
+                  }
+                }}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                  subjectTrack === 'kafa'
+                    ? 'bg-[#047857] text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                KAFA · UPKK
+              </button>
+            </div>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-xl">
-          {activeSubjects.map((subj) => {
+        <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-100 rounded-xl">
+          {(isPrimaryGrade(activeGrade) && subjectTrack !== 'all'
+            ? activeSubjects.filter((s) =>
+                subjectTrack === 'kafa' ? isKafaSubject(s.id) : !isKafaSubject(s.id)
+              )
+            : activeSubjects
+          ).map((subj) => {
             const isSelected = subjectId === subj.id;
             return (
               <button
@@ -374,6 +435,8 @@ export function QuizWorkspace({
                       <span aria-hidden="true"> · </span>
                       {isAiSet
                         ? 'Set Dijana AI'
+                        : isKafaSubject(selectedSubject.id)
+                        ? 'Set KAFA · UPKK'
                         : isPrimaryGrade(activeGrade)
                         ? 'Set Teras KSSR'
                         : 'Set Teras KSSM'}
