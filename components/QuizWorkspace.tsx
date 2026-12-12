@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   CheckCircle2,
@@ -12,6 +12,7 @@ import {
   Award,
   Flame,
   MessageSquareText,
+  Sparkles,
 } from 'lucide-react';
 import {
   getSubjectsForGrade,
@@ -67,6 +68,10 @@ export function QuizWorkspace({
   const [isAiSet, setIsAiSet] = useState(false);
   const [generatingAi, setGeneratingAi] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
+  const [autoGenerateNext, setAutoGenerateNext] = useState(true);
+  const [pendingQuestions, setPendingQuestions] = useState<QuizQuestion[] | null>(null);
+  const [autoCountdown, setAutoCountdown] = useState<number | null>(null);
+  const autoGenTokenRef = useRef(0);
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
@@ -82,7 +87,36 @@ export function QuizWorkspace({
     selectedSubject.topics.find((t) => t.id === topicId) ||
     selectedSubject.topics[0];
 
+  useEffect(() => {
+    if (!finished || autoCountdown === null || !pendingQuestions) return;
+    const timer = window.setTimeout(() => {
+      if (autoCountdown <= 1) {
+        setQuestions(pendingQuestions);
+        setIsAiSet(true);
+        setCurrentIndex(0);
+        setSelectedOption(null);
+        setScore(0);
+        setComboStreak(0);
+        setFinished(false);
+        setEarnedXp(0);
+        setPendingQuestions(null);
+        setAutoCountdown(null);
+      } else {
+        setAutoCountdown(autoCountdown - 1);
+      }
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [finished, autoCountdown, pendingQuestions]);
+
+  const resetAutoState = () => {
+    autoGenTokenRef.current += 1;
+    setGeneratingAi(false);
+    setPendingQuestions(null);
+    setAutoCountdown(null);
+  };
+
   const handleSelectGrade = (nextGrade: GradeLevel) => {
+    resetAutoState();
     const nextSubjects = getSubjectsForGrade(nextGrade);
     const nextSubj =
       nextSubjects.find((s) => s.id === subjectId) || nextSubjects[0];
@@ -102,6 +136,7 @@ export function QuizWorkspace({
   };
 
   const handleSelectSubject = (nextSubjectId: SubjectId) => {
+    resetAutoState();
     const nextSubj =
       activeSubjects.find((s) => s.id === nextSubjectId) || activeSubjects[0];
     const nextTopic = nextSubj.topics[0];
@@ -119,6 +154,7 @@ export function QuizWorkspace({
   };
 
   const handleSelectTopic = (nextTopicId: string) => {
+    resetAutoState();
     const nextTopic =
       selectedSubject.topics.find((t) => t.id === nextTopicId) ||
       selectedSubject.topics[0];
@@ -150,6 +186,41 @@ export function QuizWorkspace({
     }
   };
 
+  const prefetchNextAiSet = async () => {
+    const token = ++autoGenTokenRef.current;
+    setGeneratingAi(true);
+    setAiError(null);
+    try {
+      const response = await fetch('/api/quiz/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          subjectName: selectedSubject.name,
+          topicTitle: activeTopic.title,
+          gradeLevel: activeGrade,
+          count: 5,
+          excludeQuestions: questions.map((q) => q.question),
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok || !Array.isArray(data.questions)) {
+        throw new Error(data.error || 'Gagal menjana set soalan AI.');
+      }
+      if (autoGenTokenRef.current !== token) return;
+      setPendingQuestions(data.questions);
+      setAutoCountdown(2);
+    } catch (err) {
+      if (autoGenTokenRef.current !== token) return;
+      setAiError(
+        err instanceof Error ? err.message : 'Gagal menjana soalan baharu secara automatik.'
+      );
+    } finally {
+      if (autoGenTokenRef.current === token) {
+        setGeneratingAi(false);
+      }
+    }
+  };
+
   const handleNext = async () => {
     if (currentIndex + 1 < questions.length) {
       setCurrentIndex((prev) => prev + 1);
@@ -160,6 +231,10 @@ export function QuizWorkspace({
     setFinished(true);
     const computedXp = score * 20 + 15;
     setEarnedXp(computedXp);
+
+    if (autoGenerateNext) {
+      void prefetchNextAiSet();
+    }
 
     if (user && profile) {
       setSavingResult(true);
@@ -195,6 +270,7 @@ export function QuizWorkspace({
   };
 
   const handleRestart = () => {
+    resetAutoState();
     setCurrentIndex(0);
     setSelectedOption(null);
     setScore(0);
@@ -203,7 +279,23 @@ export function QuizWorkspace({
     setEarnedXp(0);
   };
 
+  const handleStartPendingNow = () => {
+    if (!pendingQuestions) return;
+    setQuestions(pendingQuestions);
+    setIsAiSet(true);
+    setCurrentIndex(0);
+    setSelectedOption(null);
+    setScore(0);
+    setComboStreak(0);
+    setFinished(false);
+    setEarnedXp(0);
+    resetAutoState();
+  };
+
   const handleGenerateAiQuiz = async () => {
+    const token = ++autoGenTokenRef.current;
+    setPendingQuestions(null);
+    setAutoCountdown(null);
     setGeneratingAi(true);
     setAiError(null);
     try {
@@ -215,12 +307,14 @@ export function QuizWorkspace({
           topicTitle: activeTopic.title,
           gradeLevel: activeGrade,
           count: 5,
+          excludeQuestions: questions.map((q) => q.question),
         }),
       });
       const data = await response.json();
       if (!response.ok || !Array.isArray(data.questions)) {
         throw new Error(data.error || 'Gagal menjana set soalan AI.');
       }
+      if (autoGenTokenRef.current !== token) return;
       setQuestions(data.questions);
       setIsAiSet(true);
       setCurrentIndex(0);
@@ -230,11 +324,14 @@ export function QuizWorkspace({
       setFinished(false);
       setEarnedXp(0);
     } catch (err) {
+      if (autoGenTokenRef.current !== token) return;
       setAiError(
         err instanceof Error ? err.message : 'Gagal menjana soalan baharu.'
       );
     } finally {
-      setGeneratingAi(false);
+      if (autoGenTokenRef.current === token) {
+        setGeneratingAi(false);
+      }
     }
   };
 
@@ -383,25 +480,46 @@ export function QuizWorkspace({
           })}
         </div>
 
-        <button
-          type="button"
-          onClick={handleGenerateAiQuiz}
-          disabled={generatingAi}
-          style={{ backgroundColor: selectedSubject.accentColor }}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl text-white hover:opacity-90 disabled:opacity-60 transition-opacity whitespace-nowrap shrink-0 cursor-pointer min-h-[42px]"
-        >
-          {generatingAi ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-              <span>Menjana Soalan AI...</span>
-            </>
-          ) : (
-            <>
-              <Wand2 className="w-4 h-4" aria-hidden="true" />
-              <span>Jana 5 Soalan Baharu (AI)</span>
-            </>
-          )}
-        </button>
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={autoGenerateNext}
+            onClick={() => {
+              const next = !autoGenerateNext;
+              setAutoGenerateNext(next);
+              if (!next) resetAutoState();
+            }}
+            className={`inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-xl border transition-colors cursor-pointer min-h-[42px] ${
+              autoGenerateNext
+                ? 'border-emerald-200 bg-emerald-50 text-[#059669]'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Auto-Jana Selepas Selesai: {autoGenerateNext ? 'Aktif' : 'Mati'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleGenerateAiQuiz}
+            disabled={generatingAi}
+            style={{ backgroundColor: selectedSubject.accentColor }}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl text-white hover:opacity-90 disabled:opacity-60 transition-opacity whitespace-nowrap shrink-0 cursor-pointer min-h-[42px]"
+          >
+            {generatingAi ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                <span>Menjana Soalan AI...</span>
+              </>
+            ) : (
+              <>
+                <Wand2 className="w-4 h-4" aria-hidden="true" />
+                <span>Jana 5 Soalan Baharu (AI)</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
       {aiError && (
@@ -633,6 +751,50 @@ export function QuizWorkspace({
                   ? 'Rekod kuiz telah dikemas kini dalam Laporan Ibu Bapa dan profil anda.'
                   : 'Log masuk Google untuk menyimpan XP dan sejarah laporan ibu bapa merentas peranti.'}
               </p>
+
+              {autoGenerateNext && generatingAi && (
+                <div className="max-w-md mx-auto rounded-xl border border-sky-200 bg-sky-50/70 px-4 py-3 text-xs text-[#0369A1] flex items-center justify-between gap-3">
+                  <span className="inline-flex items-center gap-2 font-semibold">
+                    <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
+                    <span>Sedang menjana 5 soalan baharu secara automatik...</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={resetAutoState}
+                    className="text-slate-600 hover:text-slate-900 font-semibold underline shrink-0 cursor-pointer"
+                  >
+                    Batal
+                  </button>
+                </div>
+              )}
+
+              {autoCountdown !== null && pendingQuestions && (
+                <div className="max-w-md mx-auto rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-xs text-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <span className="inline-flex items-center gap-2 font-semibold text-[#059669]">
+                    <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>
+                      5 soalan baharu sedia! Bermula dalam{' '}
+                      <span className="font-mono tabular-nums">{autoCountdown}s</span>...
+                    </span>
+                  </span>
+                  <div className="flex items-center justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={resetAutoState}
+                      className="text-slate-600 hover:text-slate-900 font-semibold cursor-pointer"
+                    >
+                      Kekal di sini
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleStartPendingNow}
+                      className="px-3 py-1.5 rounded-lg bg-[#059669] text-white font-semibold hover:bg-emerald-700 cursor-pointer"
+                    >
+                      Mula Sekarang →
+                    </button>
+                  </div>
+                </div>
+              )}
 
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <button

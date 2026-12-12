@@ -63,6 +63,12 @@ export async function POST(req: NextRequest) {
     const topicTitle = String(body?.topicTitle || 'Ulang Kaji Umum').slice(0, 120);
     const gradeLevel = String(body?.gradeLevel || 'Tahun 4').slice(0, 32);
     const count = Math.max(3, Math.min(8, Number(body?.count) || 5));
+    const excludeList: string[] = Array.isArray(body?.excludeQuestions)
+      ? body.excludeQuestions
+          .slice(0, 6)
+          .map((q: unknown) => String(q || '').trim().slice(0, 120))
+          .filter(Boolean)
+      : [];
 
     const ai = getGeminiClient();
     const gradeGuidance = getGradeGuidance(gradeLevel, subjectName);
@@ -72,11 +78,16 @@ export async function POST(req: NextRequest) {
         ? 'Write questions, options, and explanations in clear, age-appropriate English.'
         : 'Tulis semua soalan, pilihan jawapan, dan penerangan dalam Bahasa Melayu yang mesra, asli, dan mudah difahami mengikut umur murid.';
 
+    const avoidNote =
+      excludeList.length > 0
+        ? `\n\nELAKKAN mengulang soalan atau nombor yang sama dengan set sebelum ini:\n- ${excludeList.join('\n- ')}`
+        : '';
+
     const response = await ai.models.generateContent({
       model: 'gemini-4-hydrogen',
       contents:
         `Jana ${count} soalan kuiz objektif aneka pilihan (4 pilihan tepat) yang ASLI dan MENARIK bagi subjek ${subjectName}, topik "${topicTitle}", untuk murid ${gradeLevel}.\n\n` +
-        `${gradeGuidance}\n\n${languageNote}`,
+        `${gradeGuidance}\n\n${languageNote}${avoidNote}`,
       config: {
         thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         systemInstruction:
