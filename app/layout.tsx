@@ -3,7 +3,6 @@ import { Outfit, Plus_Jakarta_Sans, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
 import { FirebaseProvider } from '@/components/FirebaseProvider';
 import PWARegister from './pwa-register';
-import PWARegister from './pwa-register';
 const outfit = Outfit({
   subsets: ['latin'],
   weight: ['500', '600', '700'],
