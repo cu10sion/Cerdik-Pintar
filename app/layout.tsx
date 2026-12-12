@@ -59,6 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         suppressHydrationWarning
         className="bg-[#F8FAFC] text-[#0F172A] antialiased selection:bg-[#0284C7]/15 selection:text-[#0284C7]"
       >
+        <PWARegister />
         <FirebaseProvider>{children}</FirebaseProvider>
       </body>
     </html>
