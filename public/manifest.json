@@ -1,0 +1,11 @@
+
+{
+  "name": "Cerdik Pintar",
+  "short_name": "Cerdik",
+  "description": "Aplikasi pembelajaran Cerdik Pintar",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1565c0"
+}
