@@ -1,0 +1,6 @@
+{
+  "name": "Cerdik — Pembelajaran Pintar KSSR & KSSM",
+  "description": "Platform pembelajaran interaktif berkuasa AI dengan kuiz harian, kad imbas, makmal konsep, dan Cikgu AI untuk pelajar sekolah di Malaysia.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

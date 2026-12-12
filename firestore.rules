@@ -1,0 +1,317 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidGradeLevel(level) {
+      return level in [
+        'Tahun 4',
+        'Tahun 5',
+        'Tahun 6',
+        'Tingkatan 1',
+        'Tingkatan 2',
+        'Tingkatan 3',
+        'Tingkatan 4',
+        'Tingkatan 5'
+      ];
+    }
+
+    function isValidStudentProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid',
+        'displayName',
+        'email',
+        'gradeLevel',
+        'xp',
+        'streakDays',
+        'lastStudyDate',
+        'quizzesCompleted',
+        'totalCorrect',
+        'totalAnswered',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid',
+        'displayName',
+        'email',
+        'gradeLevel',
+        'xp',
+        'streakDays',
+        'lastStudyDate',
+        'quizzesCompleted',
+        'totalCorrect',
+        'totalAnswered',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.uid is string
+      && data.uid == userId
+      && isValidId(data.uid)
+      && data.displayName is string
+      && data.displayName.size() >= 1
+      && data.displayName.size() <= 80
+      && data.email is string
+      && data.email.size() >= 3
+      && data.email.size() <= 160
+      && data.gradeLevel is string
+      && data.gradeLevel.size() <= 32
+      && isValidGradeLevel(data.gradeLevel)
+      && data.xp is int
+      && data.xp >= 0
+      && data.xp <= 10000000
+      && data.streakDays is int
+      && data.streakDays >= 0
+      && data.streakDays <= 3650
+      && data.lastStudyDate is string
+      && data.lastStudyDate.size() <= 20
+      && data.quizzesCompleted is int
+      && data.quizzesCompleted >= 0
+      && data.quizzesCompleted <= 100000
+      && data.totalCorrect is int
+      && data.totalCorrect >= 0
+      && data.totalCorrect <= 1000000
+      && data.totalAnswered is int
+      && data.totalAnswered >= 0
+      && data.totalAnswered <= 1000000
+      && data.totalCorrect <= data.totalAnswered
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidQuizAttempt(data, userId) {
+      return data.keys().hasAll([
+        'userId',
+        'subjectId',
+        'subjectName',
+        'topicTitle',
+        'gradeLevel',
+        'score',
+        'totalQuestions',
+        'xpEarned',
+        'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'userId',
+        'subjectId',
+        'subjectName',
+        'topicTitle',
+        'gradeLevel',
+        'score',
+        'totalQuestions',
+        'xpEarned',
+        'createdAt'
+      ])
+      && data.userId is string
+      && data.userId == userId
+      && isValidId(data.userId)
+      && data.subjectId is string
+      && data.subjectId.size() >= 1
+      && data.subjectId.size() <= 40
+      && data.subjectName is string
+      && data.subjectName.size() >= 1
+      && data.subjectName.size() <= 80
+      && data.topicTitle is string
+      && data.topicTitle.size() >= 1
+      && data.topicTitle.size() <= 120
+      && data.gradeLevel is string
+      && data.gradeLevel.size() >= 1
+      && data.gradeLevel.size() <= 32
+      && isValidGradeLevel(data.gradeLevel)
+      && data.totalQuestions is int
+      && data.totalQuestions >= 1
+      && data.totalQuestions <= 50
+      && data.score is int
+      && data.score >= 0
+      && data.score <= data.totalQuestions
+      && data.xpEarned is int
+      && data.xpEarned >= 0
+      && data.xpEarned <= 1000
+      && data.createdAt is timestamp;
+    }
+
+    function isValidFlashcard(data, userId) {
+      return data.keys().hasAll([
+        'userId',
+        'subjectId',
+        'front',
+        'back',
+        'mastered',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'userId',
+        'subjectId',
+        'front',
+        'back',
+        'mastered',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.userId is string
+      && data.userId == userId
+      && isValidId(data.userId)
+      && data.subjectId is string
+      && data.subjectId.size() >= 1
+      && data.subjectId.size() <= 40
+      && data.front is string
+      && data.front.size() >= 1
+      && data.front.size() <= 300
+      && data.back is string
+      && data.back.size() >= 1
+      && data.back.size() <= 1000
+      && data.mastered is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidTutorMessage(data, userId) {
+      return data.keys().hasAll([
+        'userId',
+        'subjectId',
+        'question',
+        'answer',
+        'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'userId',
+        'subjectId',
+        'question',
+        'answer',
+        'createdAt'
+      ])
+      && data.userId is string
+      && data.userId == userId
+      && isValidId(data.userId)
+      && data.subjectId is string
+      && data.subjectId.size() >= 1
+      && data.subjectId.size() <= 40
+      && data.question is string
+      && data.question.size() >= 1
+      && data.question.size() <= 500
+      && data.answer is string
+      && data.answer.size() >= 1
+      && data.answer.size() <= 4000
+      && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidStudentProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidStudentProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['gradeLevel', 'displayName', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'xp',
+            'streakDays',
+            'lastStudyDate',
+            'quizzesCompleted',
+            'totalCorrect',
+            'totalAnswered',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if false;
+
+      match /quizAttempts/{attemptId} {
+        allow get: if isValidId(userId) && isValidId(attemptId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(attemptId)
+          && isOwner(userId)
+          && isValidQuizAttempt(incoming(), userId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(attemptId) && isOwner(userId);
+      }
+
+      match /flashcards/{cardId} {
+        allow get: if isValidId(userId) && isValidId(cardId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(cardId)
+          && isOwner(userId)
+          && isValidFlashcard(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isValidId(userId)
+          && isValidId(cardId)
+          && isOwner(userId)
+          && isValidFlashcard(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['mastered', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['front', 'back', 'subjectId', 'mastered', 'updatedAt'])
+          );
+
+        allow delete: if isValidId(userId) && isValidId(cardId) && isOwner(userId);
+      }
+
+      match /tutorMessages/{messageId} {
+        allow get: if isValidId(userId) && isValidId(messageId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(messageId)
+          && isOwner(userId)
+          && isValidTutorMessage(incoming(), userId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(messageId) && isOwner(userId);
+      }
+    }
+  }
+}
