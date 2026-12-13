@@ -1,19 +1,17 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 
 export default function ServiceWorkerRegister() {
   const [updateAvailable, setUpdateAvailable] = useState(false);
+  const reloadOnControllerChange = useRef(false);
 
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
 
-    let registration: ServiceWorkerRegistration;
-    let reloadOnControllerChange = false;
-
     const handleControllerChange = () => {
-      if (reloadOnControllerChange) {
+      if (reloadOnControllerChange.current) {
         window.location.reload();
       }
     };
@@ -25,22 +23,17 @@ export default function ServiceWorkerRegister() {
 
     const registerServiceWorker = async () => {
       try {
-        registration = await navigator.serviceWorker.register(
+        const registration = await navigator.serviceWorker.register(
           '/Cerdik-Pintar/sw.js',
           { scope: '/Cerdik-Pintar/' }
         );
 
-        const checkForUpdate = () => {
-          if (registration.waiting && navigator.serviceWorker.controller) {
-            setUpdateAvailable(true);
-          }
-        };
-
-        checkForUpdate();
+        if (registration.waiting && navigator.serviceWorker.controller) {
+          setUpdateAvailable(true);
+        }
 
         registration.addEventListener('updatefound', () => {
           const newWorker = registration.installing;
-
           if (!newWorker) return;
 
           newWorker.addEventListener('statechange', () => {
@@ -73,7 +66,7 @@ export default function ServiceWorkerRegister() {
     );
 
     if (registration?.waiting) {
-      reloadOnControllerChange = true;
+      reloadOnControllerChange.current = true;
       registration.waiting.postMessage('SKIP_WAITING');
     }
   };
@@ -85,11 +78,9 @@ export default function ServiceWorkerRegister() {
       <p className="font-semibold">
         Versi baharu Cerdik Pintar tersedia!
       </p>
-
       <p className="mt-1 text-sm">
         Kemas kini aplikasi untuk menikmati versi terkini.
       </p>
-
       <button
         onClick={updateApp}
         className="mt-3 w-full rounded-lg bg-white px-4 py-2 font-semibold text-blue-700"
