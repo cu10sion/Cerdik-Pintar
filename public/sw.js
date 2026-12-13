@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "cerdik-pintar-v1";
+const CACHE_NAME = "cerdik-pintar-v2";
 const BASE_PATH = "/Cerdik-Pintar";
 const APP_URL = `${BASE_PATH}/`;
 
@@ -7,7 +7,12 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.add(APP_URL))
   );
-  self.skipWaiting();
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener("activate", (event) => {
@@ -20,6 +25,7 @@ self.addEventListener("activate", (event) => {
       )
     )
   );
+
   self.clients.claim();
 });
 
@@ -35,19 +41,22 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).then((response) => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) =>
-            cache.put(request, copy)
-          );
-        }
-        return response;
-      }).catch(async () =>
-        (await caches.match(request)) ||
-        (await caches.match(APP_URL))
-      )
+      fetch(request)
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+
+            caches.open(CACHE_NAME).then((cache) =>
+              cache.put(request, copy)
+            );
+          }
+
+          return response;
+        })
+        .catch(async () =>
+          (await caches.match(request)) ||
+          (await caches.match(APP_URL))
+        )
     );
   }
 });
-
