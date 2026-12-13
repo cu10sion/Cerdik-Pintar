@@ -192,7 +192,7 @@ export function QuizWorkspace({
     setGeneratingAi(true);
     setAiError(null);
     try {
-      const response = await fetch('/api/quiz/generate', {
+      const response = await fetch('https://cerdik-pintar-ai.cu10sion.workers.dev', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -304,7 +304,7 @@ export function QuizWorkspace({
     setGeneratingAi(true);
     setAiError(null);
     try {
-      const response = await fetch('/api/quiz/generate', {
+      const response = await fetch('https://cerdik-pintar-ai.cu10sion.workers.dev', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
